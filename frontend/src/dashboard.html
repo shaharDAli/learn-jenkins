@@ -1,0 +1,78 @@
+<header class="topbar">
+  <div class="topbar-content">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">▤</span> Order Desk</div>
+    <span class="health" [class.online]="health() === 'Online'" role="status"><span></span> API {{ health() }}</span>
+  </div>
+</header>
+<main>
+  <div class="page-heading">
+    <div><h1>Orders</h1><p>Track orders from placement to shipment.</p></div>
+    <button class="primary" (click)="actionError.set(''); showForm.set(!showForm())" [disabled]="saving() || loading() || editing() !== null" [attr.aria-expanded]="showForm()">
+      {{ showForm() ? 'Close form' : '+ New order' }}
+    </button>
+  </div>
+
+  <section class="summary" aria-label="Order summary">
+    <div><span>Total orders</span><strong>{{ loadError() && !orders().length ? '—' : orders().length }}</strong></div>
+    <div><span>Pending</span><strong>{{ loadError() && !orders().length ? '—' : pending() }}</strong></div>
+    <div><span>Shipped</span><strong>{{ loadError() && !orders().length ? '—' : shipped() }}</strong></div>
+    <div><span>Active order value</span><strong>{{ loadError() && !orders().length ? '—' : (orderValue() | currency:'USD') }}</strong></div>
+  </section>
+
+  @if (showForm()) {
+    <form class="panel order-form" #form="ngForm" (ngSubmit)="create(form)">
+      <h2>Create order</h2>
+      <div class="fields">
+        <label>Customer<input name="customer" ngModel required maxlength="100"></label>
+        <label>Item<input name="item" ngModel required maxlength="120"></label>
+        <label>Total (USD)<input name="total" ngModel required type="number" min="0.01" max="99999999.99" step="0.01"></label>
+        <button class="primary" type="submit" [disabled]="saving() || loading() || form.invalid">Save order</button>
+      </div>
+    </form>
+  }
+
+  @if (actionError()) { <p class="error" role="alert">{{ actionError() }}</p> }
+
+  <section class="panel" aria-labelledby="order-list">
+    <div class="panel-heading">
+      <div><h2 id="order-list">Order list</h2><p>{{ visibleOrders().length }} shown</p></div>
+      <div class="controls">
+        <select aria-label="Filter by status" [ngModel]="filter()" (ngModelChange)="filter.set($event)">
+          <option value="ALL">All statuses</option>
+          @for (status of statuses; track status) { <option [value]="status">{{ status | titlecase }}</option> }
+        </select>
+        <button (click)="refresh()" [disabled]="loading() || saving() || editing() !== null">Refresh</button>
+      </div>
+    </div>
+
+    @if (loadError()) { <p class="message error" role="alert">{{ loadError() }}</p> }
+    @if (loading()) { <p class="message" role="status">Loading orders…</p> }
+    @if (!loading() && (visibleOrders().length || !loadError())) {
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Item</th><th scope="col">Total</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+          <tbody>
+            @for (order of visibleOrders(); track order.id) {
+              <tr>
+                <th scope="row">#{{ order.id }}</th><td>{{ order.customer }}</td><td>{{ order.item }}</td>
+                <td>{{ order.total | currency:'USD' }}</td>
+                <td><span class="badge" [attr.data-status]="order.status">{{ order.status | titlecase }}</span></td>
+                <td>
+                  @if (allowed[order.status].length) {
+                    <select #action [attr.aria-label]="'Update order ' + order.id" [disabled]="editing() !== null || saving()"
+                      (change)="update(order, $any(action.value)); action.value = ''">
+                      <option value="">Change status</option>
+                      @for (status of allowed[order.status]; track status) { <option [value]="status">{{ status | titlecase }}</option> }
+                    </select>
+                  } @else { <span class="muted">—</span> }
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="6" class="message">No orders match this view.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</main>
