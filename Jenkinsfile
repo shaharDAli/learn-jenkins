@@ -12,8 +12,8 @@ pipeline {
             steps {
                 script {
                     def isGitAvailable = bat(
-                        script = 'git --version'
-                        returnStatus = true
+                        script: 'git --version'
+                        returnStatus: true
                     )
                     if(isGitAvailable == 0) {
                         echo "Git available"
