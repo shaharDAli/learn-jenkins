@@ -12,7 +12,7 @@ pipeline {
             steps {
                 script {
                     def isGitAvailable = bat(
-                        script: 'git --version'
+                        script: 'git --version',
                         returnStatus: true
                     )
                     if(isGitAvailable == 0) {
