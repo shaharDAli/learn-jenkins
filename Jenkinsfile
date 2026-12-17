@@ -13,6 +13,7 @@ pipeline {
                 bat "git --version"
                 bat "git status"
                 bat "git branch"
+                bat 'git rev-parse HEAD'
             }
         }
     }
