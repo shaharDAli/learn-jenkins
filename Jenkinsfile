@@ -2,18 +2,37 @@ pipeline {
     agent any
 
     options {
+        skipStagesAfterUnstable()
         disableConcurrentBuilds()
         skipDefaultCheckout()
-        
     }
 
     stages {
         stage('Checkout') {
             steps {
-                bat "git --version"
-                bat "git status"
-                bat "git branch"
-                bat 'git rev-parse HEAD'
+                script {
+                    def isGitAvailable = bat(
+                        script = 'git --version'
+                        returnStatus = true
+                    )
+                    if(isGitAvailable == 0) {
+                        echo "Git available"
+                    } else {
+                        unstable("Git is not available in this system)
+                    }
+                }
+                checkout scm
+                sh '''
+                  set +x
+                  echo "===================================="
+                  echo " GIT INFORMATION"
+                  echo "===================================="
+                  echo "Commit ID     : "
+                  echo "Short ID      : "
+                  echo "Author        : "
+                  echo "Commit Message: "
+                  ====================================
+                '''
             }
         }
     }
