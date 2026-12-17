@@ -18,7 +18,7 @@ pipeline {
                     if(isGitAvailable == 0) {
                         echo "Git available"
                     } else {
-                        unstable("Git is not available in this system)
+                        unstable("Git is not available in this system")
                     }
                 }
                 checkout scm
